@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artise — The digital notebook for tradespeople</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --amber: #f59e0b; --amber-light: #fef3c7;
+      --dark: #1a1a2e; --dark2: #16213e;
+      --gray: #6b7280; --light: #f9f8f5;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--dark); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(249,248,245,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    .logo { font-family: 'DM Serif Display'; font-size: 24px; color: var(--dark); }
+    .logo span { color: var(--amber); }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .nav-cta { background: var(--dark); color: white; padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; transition: opacity 0.2s; }
+    .nav-cta:hover { opacity: 0.8; }
+
+    /* LANG SELECTOR */
+    .lang-selector {
+      position: relative;
+    }
+    .lang-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: white; border: 1px solid #e5e7eb;
+      padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: 'DM Sans'; color: var(--dark);
+      transition: border-color 0.2s;
+    }
+    .lang-btn:hover { border-color: var(--amber); }
+    .lang-flag { font-size: 16px; }
+    .lang-arrow { font-size: 10px; color: var(--gray); transition: transform 0.2s; }
+    .lang-selector.open .lang-arrow { transform: rotate(180deg); }
+    .lang-dropdown {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      background: white; border: 1px solid #e5e7eb; border-radius: 10px;
+      overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+      min-width: 160px; z-index: 200;
+    }
+    .lang-selector.open .lang-dropdown { display: block; }
+    .lang-option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: background 0.15s; color: var(--dark);
+    }
+    .lang-option:hover { background: #f9f8f5; }
+    .lang-option.active { background: var(--amber-light); color: #92400e; font-weight: 700; }
+
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px; position: relative;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(245,158,11,0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--amber-light); color: #92400e;
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      margin-bottom: 28px; border: 1px solid rgba(245,158,11,0.3);
+    }
+    h1 { font-family: 'DM Serif Display'; font-size: clamp(38px, 6vw, 68px); line-height: 1.1; color: var(--dark); max-width: 800px; margin-bottom: 24px; }
+    h1 em { color: var(--amber); font-style: italic; }
+    .hero-sub { font-size: 18px; color: var(--gray); max-width: 500px; line-height: 1.6; margin-bottom: 48px; }
+    .form-wrap { width: 100%; max-width: 480px; }
+    .form-box {
+      background: white; border-radius: 14px; padding: 10px 10px 10px 20px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.10); border: 1px solid rgba(0,0,0,0.07); margin-bottom: 12px;
+    }
+    .form-box input[type="email"] { flex: 1; border: none; outline: none; font-family: 'DM Sans'; font-size: 15px; color: var(--dark); background: transparent; }
+    .form-box input::placeholder { color: #9ca3af; }
+    .form-box button {
+      background: var(--amber); color: white; border: none;
+      padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: 'DM Sans';
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .form-box button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,158,11,0.35); }
+    .form-note { font-size: 12px; color: #9ca3af; text-align: center; }
+    .early-banner {
+      margin-top: 32px; background: white; border: 1px solid #e5e7eb;
+      border-radius: 12px; padding: 16px 24px;
+      display: flex; align-items: center; gap: 14px; max-width: 420px;
+    }
+    .early-icon { font-size: 28px; }
+    .early-text { font-size: 14px; color: var(--dark); line-height: 1.5; }
+    .early-text strong { display: block; font-weight: 700; }
+    .early-text span { color: var(--gray); }
+    .section-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--amber); margin-bottom: 16px; }
+    .section-title { font-family: 'DM Serif Display'; font-size: clamp(28px, 4vw, 44px); color: var(--dark); line-height: 1.2; margin-bottom: 16px; }
+    .section-sub { font-size: 17px; color: var(--gray); line-height: 1.6; max-width: 560px; }
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+    .problem-card { background: white; border-radius: 14px; padding: 28px; border: 1px solid #f3f4f6; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .problem-icon { font-size: 28px; margin-bottom: 14px; }
+    .problem-card h3 { font-size: 16px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+    .problem-card p { font-size: 14px; color: var(--gray); line-height: 1.6; }
+    .features-bg { background: var(--dark); padding: 100px 24px; }
+    .features-inner { max-width: 1100px; margin: 0 auto; }
+    .features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 56px; }
+    .feature-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; transition: background 0.2s; }
+    .feature-card:hover { background: rgba(255,255,255,0.09); }
+    .feature-num { font-family: 'DM Serif Display'; font-size: 40px; color: rgba(245,158,11,0.25); margin-bottom: 12px; line-height: 1; }
+    .feature-card h3 { color: white; font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.6; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 48px; max-width: 700px; }
+    .price-card { background: white; border-radius: 16px; padding: 32px; border: 2px solid #f3f4f6; }
+    .price-card.featured { border-color: var(--amber); box-shadow: 0 8px 32px rgba(245,158,11,0.12); }
+    .price-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gray); margin-bottom: 12px; }
+    .price-label.featured-label { color: var(--amber); }
+    .price-amount { font-family: 'DM Serif Display'; font-size: 48px; color: var(--dark); }
+    .price-amount span { font-size: 18px; color: var(--gray); font-family: 'DM Sans'; }
+    .price-desc { color: var(--gray); font-size: 14px; margin: 8px 0 20px; }
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .price-features li { font-size: 14px; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+    .price-features li::before { content: '✓'; color: var(--amber); font-weight: 700; }
+    .price-btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; font-family: 'DM Sans'; text-decoration: none; transition: opacity 0.2s; }
+    .price-btn:hover { opacity: 0.85; }
+    .price-btn.dark { background: var(--dark); color: white; }
+    .price-btn.amber { background: var(--amber); color: white; }
+    .cta-section { background: var(--dark2); padding: 100px 24px; text-align: center; }
+    .cta-section h2 { font-family: 'DM Serif Display'; font-size: clamp(30px, 4vw, 50px); color: white; margin-bottom: 16px; }
+    .cta-section p { color: rgba(255,255,255,0.5); font-size: 17px; margin-bottom: 40px; }
+    footer { background: var(--dark); color: rgba(255,255,255,0.4); text-align: center; padding: 28px; font-size: 13px; }
+    .success-box { display: none; background: #d1fae5; color: #065f46; padding: 16px 20px; border-radius: 12px; font-size: 15px; font-weight: 600; margin-top: 12px; text-align: center; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .hero > * { animation: fadeUp 0.6s ease both; }
+    .badge { animation-delay: 0.1s; } h1 { animation-delay: 0.2s; }
+    .hero-sub { animation-delay: 0.3s; } .form-wrap { animation-delay: 0.4s; }
+    .early-banner { animation-delay: 0.5s; }
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .problem-grid, .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Arti<span>se</span></div>
+  <div class="nav-right">
+    <!-- LANGUAGE SELECTOR -->
+    <div class="lang-selector" id="langSelector">
+      <button class="lang-btn" onclick="toggleLang()">
+        <span class="lang-flag" id="currentFlag">🇬🇧</span>
+        <span id="currentLangLabel">EN</span>
+        <span class="lang-arrow">▼</span>
+      </button>
+      <div class="lang-dropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇬🇧 &nbsp; English</div>
+        <div class="lang-option" onclick="setLang('fr')">🇫🇷 &nbsp; Français</div>
+        <div class="lang-option" onclick="setLang('es')">🇪🇸 &nbsp; Español</div>
+        <div class="lang-option" onclick="setLang('de')">🇩🇪 &nbsp; Deutsch</div>
+        <div class="lang-option" onclick="setLang('ar')">🇸🇦 &nbsp; العربية</div>
+      </div>
+    </div>
+    <a href="#inscription" class="nav-cta" data-i18n="nav_cta">Join the waitlist →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inscription">
+  <div class="badge" data-i18n="hero_badge">🔨 For plumbers, electricians, hairdressers & all independents</div>
+  <h1 data-i18n="hero_title">Stop losing <em>clients</em> because of disorganisation</h1>
+  <p class="hero-sub" data-i18n="hero_sub">Artise is your digital business notebook. Clients, quotes, calendar — all in one place, in 2 minutes a day.</p>
+
+  <div class="form-wrap">
+    <form action="https://formspree.io/f/xqedwgpa" method="POST" onsubmit="handleSubmit(event, 'success-1')">
+      <div class="form-box">
+        <input type="email" name="email" data-i18n-placeholder="email_placeholder" placeholder="your@email.com" required />
+        <button type="submit" data-i18n="hero_cta">Try it for free</button>
+      </div>
+      <p class="form-note" data-i18n="form_note">✦ Free up to 10 clients · No credit card required</p>
+      <div id="success-1" class="success-box" data-i18n="success_msg">
+        ✓ Thank you! You'll be among the first to test Artise. We'll contact you at launch.
+      </div>
+    </form>
+  </div>
+
+  <div class="early-banner">
+    <div class="early-icon">🎁</div>
+    <div class="early-text">
+      <strong data-i18n="early_title">Launch offer</strong>
+      <span data-i18n="early_sub">The first 50 signups get 3 months free at launch.</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section style="padding: 100px 24px; background: white;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <p class="section-label" data-i18n="prob_label">The problem</p>
+    <h2 class="section-title" data-i18n="prob_title">You're losing money without knowing it</h2>
+    <p class="section-sub" data-i18n="prob_sub">Every week, tradespeople lose jobs and hours because of chaotic management.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">📋</div>
+        <h3 data-i18n="p1_title">The paper notebook chaos</h3>
+        <p data-i18n="p1_body">Scribbled names, unreadable numbers, lost notes. Finding a client takes 10 minutes instead of 10 seconds.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💸</div>
+        <h3 data-i18n="p2_title">Quotes that go unanswered</h3>
+        <p data-i18n="p2_body">You send a quote, you hear nothing. You don't dare follow up. The client hires someone else. You lose €500.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">😤</div>
+        <h3 data-i18n="p3_title">Evenings wasted on invoices</h3>
+        <p data-i18n="p3_body">Every end of month it's the same nightmare. Who paid, who didn't? You spend hours searching through emails.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-bg">
+  <div class="features-inner">
+    <p class="section-label" style="color:var(--amber);" data-i18n="feat_label">The solution</p>
+    <h2 class="section-title" style="color:white;" data-i18n="feat_title">Everything you need, nothing more</h2>
+    <p class="section-sub" style="color:rgba(255,255,255,0.5);" data-i18n="feat_sub">Not a complicated software. A tool built for people who work with their hands.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-num">01</div>
+        <h3 data-i18n="f1_title">Client profile in 30 seconds</h3>
+        <p data-i18n="f1_body">Name, phone, address, notes. All in one place. Find any client in 3 seconds, even 2 years later.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">02</div>
+        <h3 data-i18n="f2_title">PDF quote in 2 minutes</h3>
+        <p data-i18n="f2_body">Fill in the lines, Artise generates a clean PDF with your logo. Send it by email in one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">03</div>
+        <h3 data-i18n="f3_title">Automatic SMS follow-ups</h3>
+        <p data-i18n="f3_body">Client hasn't responded in 3 days? Artise sends a reminder on your behalf — without you thinking about it.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">04</div>
+        <h3 data-i18n="f4_title">Simple, clear calendar</h3>
+        <p data-i18n="f4_body">All your jobs in one place. Clients get automatic confirmations. No more forgotten appointments.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section style="padding: 100px 24px; background: white;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <p class="section-label" data-i18n="price_label">Pricing</p>
+    <h2 class="section-title" data-i18n="price_title">Simple and transparent</h2>
+    <p class="section-sub" data-i18n="price_sub">Less than a restaurant meal. And you make it back on the first job you don't lose.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <p class="price-label" data-i18n="plan1_name">Free</p>
+        <div class="price-amount">0€ <span>/ <span data-i18n="per_month">month</span></span></div>
+        <p class="price-desc" data-i18n="plan1_desc">To get started risk-free</p>
+        <ul class="price-features">
+          <li data-i18n="plan1_f1">Up to 10 clients</li>
+          <li data-i18n="plan1_f2">Basic calendar</li>
+          <li data-i18n="plan1_f3">3 quotes per month</li>
+          <li data-i18n="plan1_f4">No credit card required</li>
+        </ul>
+        <a href="#inscription" class="price-btn dark" data-i18n="plan1_cta">Start for free</a>
+      </div>
+      <div class="price-card featured">
+        <p class="price-label featured-label">✦ Pro</p>
+        <div class="price-amount">19€ <span>/ <span data-i18n="per_month">month</span></span></div>
+        <p class="price-desc" data-i18n="plan2_desc">For serious tradespeople</p>
+        <ul class="price-features">
+          <li data-i18n="plan2_f1">Unlimited clients</li>
+          <li data-i18n="plan2_f2">PDF quotes with your logo</li>
+          <li data-i18n="plan2_f3">Automatic SMS follow-ups</li>
+          <li data-i18n="plan2_f4">Full calendar</li>
+          <li data-i18n="plan2_f5">Payment tracking</li>
+          <li data-i18n="plan2_f6">Priority support</li>
+        </ul>
+        <a href="#inscription" class="price-btn amber" data-i18n="plan2_cta">3 months free at launch →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section">
+  <h2 data-i18n="cta_title">Ready to stop losing<br>clients and money?</h2>
+  <p data-i18n="cta_sub">Join the waitlist and get 3 months free at launch.</p>
+  <form action="https://formspree.io/f/xqedwgpa" method="POST" onsubmit="handleSubmit(event, 'success-2')" style="display:flex; flex-direction:column; align-items:center;">
+    <div class="form-box" style="margin-bottom:12px;">
+      <input type="email" name="email" data-i18n-placeholder="email_placeholder" placeholder="your@email.com" required />
+      <button type="submit" data-i18n="cta_btn">Join the waitlist</button>
+    </div>
+    <p class="form-note" style="color:rgba(255,255,255,0.35);" data-i18n="cta_note">✦ Free · No credit card · Unsubscribe anytime</p>
+    <div id="success-2" class="success-box" style="max-width:480px;" data-i18n="success_msg">
+      ✓ Thank you! You'll be among the first to test Artise.
+    </div>
+  </form>
+</section>
+
+<footer>
+  <p data-i18n="footer">© 2026 Artise · Built for hardworking tradespeople</p>
+</footer>
+
+<script>
+  // ─── TRANSLATIONS ───────────────────────────────────────────────
+  const translations = {
+    en: {
+      nav_cta: "Join the waitlist →",
+      hero_badge: "🔨 For plumbers, electricians, hairdressers & all independents",
+      hero_title: `Stop losing <em>clients</em> because of disorganisation`,
+      hero_sub: "Artise is your digital business notebook. Clients, quotes, calendar — all in one place, in 2 minutes a day.",
+      hero_cta: "Try it for free",
+      email_placeholder: "your@email.com",
+      form_note: "✦ Free up to 10 clients · No credit card required",
+      success_msg: "✓ Thank you! You'll be among the first to test Artise. We'll contact you at launch.",
+      early_title: "Launch offer",
+      early_sub: "The first 50 signups get 3 months free at launch.",
+      prob_label: "The problem",
+      prob_title: "You're losing money without knowing it",
+      prob_sub: "Every week, tradespeople lose jobs and hours because of chaotic management.",
+      p1_title: "The paper notebook chaos",
+      p1_body: "Scribbled names, unreadable numbers, lost notes. Finding a client takes 10 minutes instead of 10 seconds.",
+      p2_title: "Quotes that go unanswered",
+      p2_body: "You send a quote, you hear nothing. You don't dare follow up. The client hires someone else. You lose €500.",
+      p3_title: "Evenings wasted on invoices",
+      p3_body: "Every end of month it's the same nightmare. Who paid, who didn't? You spend hours searching.",
+      feat_label: "The solution",
+      feat_title: "Everything you need, nothing more",
+      feat_sub: "Not a complicated software. A tool built for people who work with their hands.",
+      f1_title: "Client profile in 30 seconds",
+      f1_body: "Name, phone, address, notes. All in one place. Find any client in 3 seconds, even 2 years later.",
+      f2_title: "PDF quote in 2 minutes",
+      f2_body: "Fill in the lines, Artise generates a clean PDF with your logo. Send it by email in one click.",
+      f3_title: "Automatic SMS follow-ups",
+      f3_body: "Client hasn't responded in 3 days? Artise sends a reminder on your behalf — without you thinking about it.",
+      f4_title: "Simple, clear calendar",
+      f4_body: "All your jobs in one place. Clients get automatic confirmations. No more forgotten appointments.",
+      price_label: "Pricing",
+      price_title: "Simple and transparent",
+      price_sub: "Less than a restaurant meal. And you make it back on the first job you don't lose.",
+      plan1_name: "Free",
+      plan1_desc: "To get started risk-free",
+      plan1_f1: "Up to 10 clients",
+      plan1_f2: "Basic calendar",
+      plan1_f3: "3 quotes per month",
+      plan1_f4: "No credit card required",
+      plan1_cta: "Start for free",
+      plan2_desc: "For serious tradespeople",
+      plan2_f1: "Unlimited clients",
+      plan2_f2: "PDF quotes with your logo",
+      plan2_f3: "Automatic SMS follow-ups",
+      plan2_f4: "Full calendar",
+      plan2_f5: "Payment tracking",
+      plan2_f6: "Priority support",
+      plan2_cta: "3 months free at launch →",
+      per_month: "month",
+      cta_title: "Ready to stop losing<br>clients and money?",
+      cta_sub: "Join the waitlist and get 3 months free at launch.",
+      cta_btn: "Join the waitlist",
+      cta_note: "✦ Free · No credit card · Unsubscribe anytime",
+      footer: "© 2026 Artise · Built for hardworking tradespeople",
+      flag: "🇬🇧", label: "EN"
+    },
+    fr: {
+      nav_cta: "Rejoindre la liste →",
+      hero_badge: "🔨 Pour plombiers, électriciens, coiffeurs & tous les indépendants",
+      hero_title: `Arrête de perdre des <em>clients</em> à cause de la désorganisation`,
+      hero_sub: "Artise c'est ton carnet de bord numérique. Clients, devis, agenda — tout au même endroit, en 2 minutes par jour.",
+      hero_cta: "Je veux tester gratuitement",
+      email_placeholder: "ton@email.com",
+      form_note: "✦ Gratuit jusqu'à 10 clients · Aucune carte bleue requise",
+      success_msg: "✓ Merci ! Tu seras parmi les premiers à tester Artise. On te contacte dès le lancement.",
+      early_title: "Offre de lancement",
+      early_sub: "Les 50 premiers inscrits obtiennent 3 mois gratuits.",
+      prob_label: "Le problème",
+      prob_title: "Tu perds de l'argent sans le savoir",
+      prob_sub: "Chaque semaine, les artisans perdent des chantiers et des heures à cause d'une gestion chaotique.",
+      p1_title: "Le carnet papier qui traîne",
+      p1_body: "Noms griffonnés, numéros illisibles, notes perdues. Retrouver un client prend 10 minutes au lieu de 10 secondes.",
+      p2_title: "Les devis sans réponse",
+      p2_body: "Tu envoies un devis, tu n'entends plus rien. Tu n'oses pas relancer. Le client prend quelqu'un d'autre. Tu perds 500€.",
+      p3_title: "La soirée gâchée aux factures",
+      p3_body: "Chaque fin de mois c'est la même corvée. Qui a payé, qui n'a pas payé ? Tu passes des heures à chercher.",
+      feat_label: "La solution",
+      feat_title: "Tout ce dont tu as besoin, rien de plus",
+      feat_sub: "Pas un logiciel compliqué. Un outil fait pour des gens qui travaillent avec leurs mains.",
+      f1_title: "Fiche client en 30 secondes",
+      f1_body: "Nom, numéro, adresse, notes. Tout en un seul endroit. Tu retrouves n'importe quel client en 3 secondes, même 2 ans après.",
+      f2_title: "Devis PDF en 2 minutes",
+      f2_body: "Tu remplis les lignes, Artise génère un devis propre avec ton logo. Tu l'envoies par email d'un clic.",
+      f3_title: "Relances automatiques par SMS",
+      f3_body: "Ton client n'a pas répondu depuis 3 jours ? Artise lui envoie un rappel à ta place, sans que tu aies à y penser.",
+      f4_title: "Agenda simple et clair",
+      f4_body: "Toutes tes interventions au même endroit. Le client reçoit une confirmation automatique. Plus d'oubli.",
+      price_label: "Tarifs",
+      price_title: "Simple et sans surprise",
+      price_sub: "Moins cher qu'un repas au restaurant. Et tu le récupères au premier chantier que tu ne perds plus.",
+      plan1_name: "Gratuit",
+      plan1_desc: "Pour démarrer sans risque",
+      plan1_f1: "Jusqu'à 10 clients",
+      plan1_f2: "Agenda de base",
+      plan1_f3: "3 devis par mois",
+      plan1_f4: "Aucune carte bleue requise",
+      plan1_cta: "Commencer gratuitement",
+      plan2_desc: "Pour les artisans sérieux",
+      plan2_f1: "Clients illimités",
+      plan2_f2: "Devis PDF avec ton logo",
+      plan2_f3: "Relances SMS automatiques",
+      plan2_f4: "Agenda complet",
+      plan2_f5: "Suivi des paiements",
+      plan2_f6: "Support prioritaire",
+      plan2_cta: "3 mois gratuits au lancement →",
+      per_month: "mois",
+      cta_title: "Prêt à arrêter de perdre<br>des clients et de l'argent ?",
+      cta_sub: "Rejoins la liste d'attente et obtiens 3 mois gratuits au lancement.",
+      cta_btn: "Je rejoins la liste",
+      cta_note: "✦ Gratuit · Aucune carte bleue · Tu te désinscrits quand tu veux",
+      footer: "© 2026 Artise · Fait pour les artisans qui travaillent dur",
+      flag: "🇫🇷", label: "FR"
+    },
+    es: {
+      nav_cta: "Unirse a la lista →",
+      hero_badge: "🔨 Para fontaneros, electricistas, peluqueros & todos los autónomos",
+      hero_title: `Deja de perder <em>clientes</em> por la desorganización`,
+      hero_sub: "Artise es tu cuaderno digital de negocios. Clientes, presupuestos, agenda — todo en un lugar, en 2 minutos al día.",
+      hero_cta: "Probarlo gratis",
+      email_placeholder: "tu@email.com",
+      form_note: "✦ Gratis hasta 10 clientes · Sin tarjeta de crédito",
+      success_msg: "✓ ¡Gracias! Serás de los primeros en probar Artise. Te contactamos al lanzamiento.",
+      early_title: "Oferta de lanzamiento",
+      early_sub: "Los primeros 50 registrados obtienen 3 meses gratis.",
+      prob_label: "El problema",
+      prob_title: "Estás perdiendo dinero sin saberlo",
+      prob_sub: "Cada semana, los autónomos pierden trabajos y horas por una gestión caótica.",
+      p1_title: "El caos de la libreta de papel",
+      p1_body: "Nombres garabateados, números ilegibles, notas perdidas. Encontrar un cliente tarda 10 minutos en lugar de 10 segundos.",
+      p2_title: "Presupuestos sin respuesta",
+      p2_body: "Envías un presupuesto, no escuchas nada. El cliente contrata a otro. Pierdes 500€.",
+      p3_title: "Noches perdidas en facturas",
+      p3_body: "Cada fin de mes es la misma pesadilla. ¿Quién pagó, quién no? Pasas horas buscando.",
+      feat_label: "La solución",
+      feat_title: "Todo lo que necesitas, nada más",
+      feat_sub: "No un software complicado. Una herramienta hecha para gente que trabaja con sus manos.",
+      f1_title: "Ficha de cliente en 30 segundos",
+      f1_body: "Nombre, teléfono, dirección, notas. Todo en un lugar. Encuentra cualquier cliente en 3 segundos.",
+      f2_title: "Presupuesto PDF en 2 minutos",
+      f2_body: "Rellena las líneas, Artise genera un PDF limpio con tu logo. Envíalo por email en un clic.",
+      f3_title: "Recordatorios SMS automáticos",
+      f3_body: "¿El cliente no respondió en 3 días? Artise envía un recordatorio en tu nombre.",
+      f4_title: "Agenda simple y clara",
+      f4_body: "Todos tus trabajos en un lugar. Los clientes reciben confirmaciones automáticas.",
+      price_label: "Precios",
+      price_title: "Simple y transparente",
+      price_sub: "Menos que una cena en restaurante. Y lo recuperas en el primer trabajo que no pierdes.",
+      plan1_name: "Gratis",
+      plan1_desc: "Para empezar sin riesgo",
+      plan1_f1: "Hasta 10 clientes",
+      plan1_f2: "Agenda básica",
+      plan1_f3: "3 presupuestos al mes",
+      plan1_f4: "Sin tarjeta de crédito",
+      plan1_cta: "Empezar gratis",
+      plan2_desc: "Para autónomos serios",
+      plan2_f1: "Clientes ilimitados",
+      plan2_f2: "PDF con tu logo",
+      plan2_f3: "Recordatorios SMS automáticos",
+      plan2_f4: "Agenda completa",
+      plan2_f5: "Seguimiento de pagos",
+      plan2_f6: "Soporte prioritario",
+      plan2_cta: "3 meses gratis al lanzamiento →",
+      per_month: "mes",
+      cta_title: "¿Listo para dejar de perder<br>clientes y dinero?",
+      cta_sub: "Únete a la lista de espera y obtén 3 meses gratis al lanzamiento.",
+      cta_btn: "Unirme a la lista",
+      cta_note: "✦ Gratis · Sin tarjeta · Cancela cuando quieras",
+      footer: "© 2026 Artise · Hecho para autónomos que trabajan duro",
+      flag: "🇪🇸", label: "ES"
+    },
+    de: {
+      nav_cta: "Warteliste beitreten →",
+      hero_badge: "🔨 Für Klempner, Elektriker, Friseure & alle Selbstständigen",
+      hero_title: `Hör auf, <em>Kunden</em> durch Desorganisation zu verlieren`,
+      hero_sub: "Artise ist dein digitales Geschäftsnotizbuch. Kunden, Angebote, Kalender — alles an einem Ort, in 2 Minuten pro Tag.",
+      hero_cta: "Kostenlos testen",
+      email_placeholder: "deine@email.de",
+      form_note: "✦ Kostenlos bis 10 Kunden · Keine Kreditkarte erforderlich",
+      success_msg: "✓ Danke! Du wirst zu den Ersten gehören, die Artise testen. Wir melden uns beim Launch.",
+      early_title: "Launch-Angebot",
+      early_sub: "Die ersten 50 Anmeldungen erhalten 3 Monate kostenlos.",
+      prob_label: "Das Problem",
+      prob_title: "Du verlierst Geld, ohne es zu wissen",
+      prob_sub: "Jede Woche verlieren Handwerker Aufträge und Stunden durch chaotisches Management.",
+      p1_title: "Das Papiernotizbuch-Chaos",
+      p1_body: "Unleserliche Namen, Nummern, verlorene Notizen. Einen Kunden zu finden dauert 10 Minuten statt 10 Sekunden.",
+      p2_title: "Angebote ohne Antwort",
+      p2_body: "Du sendest ein Angebot, hörst nichts. Der Kunde nimmt jemand anderen. Du verlierst 500€.",
+      p3_title: "Abende verschwendet mit Rechnungen",
+      p3_body: "Jedes Monatsende dasselbe Chaos. Wer hat gezahlt, wer nicht? Du suchst stundenlang.",
+      feat_label: "Die Lösung",
+      feat_title: "Alles was du brauchst, nichts mehr",
+      feat_sub: "Keine komplizierte Software. Ein Tool für Menschen, die mit ihren Händen arbeiten.",
+      f1_title: "Kundenprofil in 30 Sekunden",
+      f1_body: "Name, Telefon, Adresse, Notizen. Alles an einem Ort. Finde jeden Kunden in 3 Sekunden.",
+      f2_title: "PDF-Angebot in 2 Minuten",
+      f2_body: "Fülle die Zeilen aus, Artise erstellt ein sauberes PDF mit deinem Logo.",
+      f3_title: "Automatische SMS-Erinnerungen",
+      f3_body: "Kunde hat 3 Tage nicht geantwortet? Artise sendet eine Erinnerung in deinem Namen.",
+      f4_title: "Einfacher, klarer Kalender",
+      f4_body: "Alle deine Jobs an einem Ort. Kunden erhalten automatische Bestätigungen.",
+      price_label: "Preise",
+      price_title: "Einfach und transparent",
+      price_sub: "Günstiger als ein Restaurantbesuch. Und du holst es beim ersten Job zurück.",
+      plan1_name: "Kostenlos",
+      plan1_desc: "Um risikolos zu starten",
+      plan1_f1: "Bis zu 10 Kunden",
+      plan1_f2: "Basis-Kalender",
+      plan1_f3: "3 Angebote pro Monat",
+      plan1_f4: "Keine Kreditkarte erforderlich",
+      plan1_cta: "Kostenlos starten",
+      plan2_desc: "Für ernsthafte Handwerker",
+      plan2_f1: "Unbegrenzte Kunden",
+      plan2_f2: "PDF-Angebote mit deinem Logo",
+      plan2_f3: "Automatische SMS-Erinnerungen",
+      plan2_f4: "Vollständiger Kalender",
+      plan2_f5: "Zahlungsverfolgung",
+      plan2_f6: "Priority-Support",
+      plan2_cta: "3 Monate kostenlos beim Launch →",
+      per_month: "Monat",
+      cta_title: "Bereit, keine Kunden<br>und kein Geld mehr zu verlieren?",
+      cta_sub: "Tritt der Warteliste bei und erhalte 3 Monate kostenlos beim Launch.",
+      cta_btn: "Der Warteliste beitreten",
+      cta_note: "✦ Kostenlos · Keine Kreditkarte · Jederzeit kündigen",
+      footer: "© 2026 Artise · Gebaut für fleißige Handwerker",
+      flag: "🇩🇪", label: "DE"
+    },
+    ar: {
+      nav_cta: "انضم إلى قائمة الانتظار ←",
+      hero_badge: "🔨 للسباكين والكهربائيين وأصحاب المهن المستقلة",
+      hero_title: `توقف عن خسارة <em>عملائك</em> بسبب الفوضى`,
+      hero_sub: "Artise هو دفتر أعمالك الرقمي. العملاء، العروض، الجدول الزمني — كل شيء في مكان واحد، في دقيقتين يومياً.",
+      hero_cta: "جرّبه مجاناً",
+      email_placeholder: "بريدك@الإلكتروني.com",
+      form_note: "✦ مجاني حتى 10 عملاء · لا يلزم بطاقة ائتمان",
+      success_msg: "✓ شكراً! ستكون من أوائل من يجربون Artise. سنتواصل معك عند الإطلاق.",
+      early_title: "عرض الإطلاق",
+      early_sub: "أول 50 مشترك يحصلون على 3 أشهر مجانية.",
+      prob_label: "المشكلة",
+      prob_title: "أنت تخسر المال دون أن تعلم",
+      prob_sub: "كل أسبوع، يخسر أصحاب المهن وظائف وساعات بسبب الإدارة الفوضوية.",
+      p1_title: "فوضى الدفتر الورقي",
+      p1_body: "أسماء مكتوبة بشكل سيء، أرقام غير مقروءة، ملاحظات مفقودة. العثور على عميل يستغرق 10 دقائق.",
+      p2_title: "عروض بلا رد",
+      p2_body: "ترسل عرضاً ولا تسمع شيئاً. العميل يختار شخصاً آخر. تخسر 500 يورو.",
+      p3_title: "أمسيات ضائعة في الفواتير",
+      p3_body: "كل نهاية شهر نفس الكابوس. من دفع ومن لم يدفع؟ تقضي ساعات في البحث.",
+      feat_label: "الحل",
+      feat_title: "كل ما تحتاجه، لا أكثر",
+      feat_sub: "ليس برنامجاً معقداً. أداة مصنوعة للناس الذين يعملون بأيديهم.",
+      f1_title: "ملف العميل في 30 ثانية",
+      f1_body: "الاسم، الهاتف، العنوان، الملاحظات. كل شيء في مكان واحد.",
+      f2_title: "عرض PDF في دقيقتين",
+      f2_body: "امل الأسطر، Artise يولّد PDF نظيفاً مع شعارك. أرسله بالبريد الإلكتروني بنقرة واحدة.",
+      f3_title: "تذكيرات SMS تلقائية",
+      f3_body: "العميل لم يرد منذ 3 أيام؟ Artise يرسل تذكيراً نيابةً عنك.",
+      f4_title: "تقويم بسيط وواضح",
+      f4_body: "كل أعمالك في مكان واحد. يتلقى العملاء تأكيدات تلقائية.",
+      price_label: "الأسعار",
+      price_title: "بسيط وشفاف",
+      price_sub: "أقل من وجبة في مطعم. وتسترده من أول عمل لا تخسره.",
+      plan1_name: "مجاني",
+      plan1_desc: "للبدء بدون مخاطر",
+      plan1_f1: "حتى 10 عملاء",
+      plan1_f2: "تقويم أساسي",
+      plan1_f3: "3 عروض شهرياً",
+      plan1_f4: "لا يلزم بطاقة ائتمان",
+      plan1_cta: "ابدأ مجاناً",
+      plan2_desc: "لأصحاب المهن الجادين",
+      plan2_f1: "عملاء غير محدودين",
+      plan2_f2: "عروض PDF مع شعارك",
+      plan2_f3: "تذكيرات SMS تلقائية",
+      plan2_f4: "تقويم كامل",
+      plan2_f5: "تتبع المدفوعات",
+      plan2_f6: "دعم ذو أولوية",
+      plan2_cta: "3 أشهر مجانية عند الإطلاق ←",
+      per_month: "شهر",
+      cta_title: "هل أنت مستعد للتوقف عن<br>خسارة العملاء والمال؟",
+      cta_sub: "انضم إلى قائمة الانتظار واحصل على 3 أشهر مجانية.",
+      cta_btn: "انضم إلى القائمة",
+      cta_note: "✦ مجاني · لا بطاقة ائتمان · إلغاء الاشتراك في أي وقت",
+      footer: "© 2026 Artise · مصنوع لأصحاب المهن المجتهدين",
+      flag: "🇸🇦", label: "AR"
+    }
+  };
+
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+    const t = translations[lang];
+    const isRTL = lang === 'ar';
+
+    // Direction
+    document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+
+    // Update all elements with data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key] !== undefined) el.innerHTML = t[key];
+    });
+
+    // Update placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (t[key] !== undefined) el.placeholder = t[key];
+    });
+
+    // Update lang button
+    document.getElementById('currentFlag').textContent = t.flag;
+    document.getElementById('currentLangLabel').textContent = t.label;
+
+    // Update active state in dropdown
+    document.querySelectorAll('.lang-option').forEach(opt => {
+      opt.classList.toggle('active', opt.getAttribute('onclick') === `setLang('${lang}')`);
+    });
+
+    // Close dropdown
+    document.getElementById('langSelector').classList.remove('open');
+  }
+
+  function toggleLang() {
+    document.getElementById('langSelector').classList.toggle('open');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#langSelector')) {
+      document.getElementById('langSelector').classList.remove('open');
+    }
+  });
+
+  function handleSubmit(e, successId) {
+    e.preventDefault();
+    const form = e.target;
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(res => {
+      if (res.ok) {
+        form.reset();
+        document.getElementById(successId).style.display = 'block';
+      } else {
+        alert("Error. Please try again.");
+      }
+    })
+    .catch(() => alert("Check your internet connection and try again."));
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
