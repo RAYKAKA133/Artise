@@ -268,7 +268,7 @@
     <div class="pricing-grid">
       <div class="price-card">
         <p class="price-label" data-i18n="plan1_name">Free</p>
-        <div class="price-amount">0€ <span>/ <span data-i18n="per_month">month</span></span></div>
+        <div class="price-amount">0<span class="price-currency">$</span> <span>/ <span data-i18n="per_month">month</span></span></div>
         <p class="price-desc" data-i18n="plan1_desc">To get started risk-free</p>
         <ul class="price-features">
           <li data-i18n="plan1_f1">Up to 10 clients</li>
@@ -280,7 +280,7 @@
       </div>
       <div class="price-card featured">
         <p class="price-label featured-label">✦ Pro</p>
-        <div class="price-amount">19€ <span>/ <span data-i18n="per_month">month</span></span></div>
+        <div class="price-amount"><span class="pro-price">21</span><span class="price-currency">$</span> <span>/ <span data-i18n="per_month">month</span></span></div>
         <p class="price-desc" data-i18n="plan2_desc">For serious tradespeople</p>
         <ul class="price-features">
           <li data-i18n="plan2_f1">Unlimited clients</li>
@@ -336,7 +336,7 @@
       p1_title: "The paper notebook chaos",
       p1_body: "Scribbled names, unreadable numbers, lost notes. Finding a client takes 10 minutes instead of 10 seconds.",
       p2_title: "Quotes that go unanswered",
-      p2_body: "You send a quote, you hear nothing. You don't dare follow up. The client hires someone else. You lose €500.",
+      p2_body: "You send a quote, you hear nothing. You don't dare follow up. The client hires someone else. You lose $500.",
       p3_title: "Evenings wasted on invoices",
       p3_body: "Every end of month it's the same nightmare. Who paid, who didn't? You spend hours searching.",
       feat_label: "The solution",
@@ -374,7 +374,7 @@
       cta_btn: "Join the waitlist",
       cta_note: "✦ Free · No credit card · Unsubscribe anytime",
       footer: "© 2026 Artise · Built for hardworking tradespeople",
-      flag: "🇬🇧", label: "EN"
+      flag: "🇬🇧", label: "EN", currency: "$", pro_price: "21"
     },
     fr: {
       nav_cta: "Rejoindre la liste →",
@@ -431,7 +431,7 @@
       cta_btn: "Je rejoins la liste",
       cta_note: "✦ Gratuit · Aucune carte bleue · Tu te désinscrits quand tu veux",
       footer: "© 2026 Artise · Fait pour les artisans qui travaillent dur",
-      flag: "🇫🇷", label: "FR"
+      flag: "🇫🇷", label: "FR", currency: "€", pro_price: "19"
     },
     es: {
       nav_cta: "Unirse a la lista →",
@@ -488,7 +488,7 @@
       cta_btn: "Unirme a la lista",
       cta_note: "✦ Gratis · Sin tarjeta · Cancela cuando quieras",
       footer: "© 2026 Artise · Hecho para autónomos que trabajan duro",
-      flag: "🇪🇸", label: "ES"
+      flag: "🇪🇸", label: "ES", currency: "€", pro_price: "19"
     },
     de: {
       nav_cta: "Warteliste beitreten →",
@@ -545,7 +545,7 @@
       cta_btn: "Der Warteliste beitreten",
       cta_note: "✦ Kostenlos · Keine Kreditkarte · Jederzeit kündigen",
       footer: "© 2026 Artise · Gebaut für fleißige Handwerker",
-      flag: "🇩🇪", label: "DE"
+      flag: "🇩🇪", label: "DE", currency: "€", pro_price: "19"
     },
     ar: {
       nav_cta: "انضم إلى قائمة الانتظار ←",
@@ -564,7 +564,7 @@
       p1_title: "فوضى الدفتر الورقي",
       p1_body: "أسماء مكتوبة بشكل سيء، أرقام غير مقروءة، ملاحظات مفقودة. العثور على عميل يستغرق 10 دقائق.",
       p2_title: "عروض بلا رد",
-      p2_body: "ترسل عرضاً ولا تسمع شيئاً. العميل يختار شخصاً آخر. تخسر 500 يورو.",
+      p2_body: "ترسل عرضاً ولا تسمع شيئاً. العميل يختار شخصاً آخر. تخسر 2000 ر.س.",
       p3_title: "أمسيات ضائعة في الفواتير",
       p3_body: "كل نهاية شهر نفس الكابوس. من دفع ومن لم يدفع؟ تقضي ساعات في البحث.",
       feat_label: "الحل",
@@ -602,7 +602,7 @@
       cta_btn: "انضم إلى القائمة",
       cta_note: "✦ مجاني · لا بطاقة ائتمان · إلغاء الاشتراك في أي وقت",
       footer: "© 2026 Artise · مصنوع لأصحاب المهن المجتهدين",
-      flag: "🇸🇦", label: "AR"
+      flag: "🇸🇦", label: "AR", currency: "ر.س", pro_price: "79"
     }
   };
 
@@ -627,6 +627,14 @@
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
       const key = el.getAttribute('data-i18n-placeholder');
       if (t[key] !== undefined) el.placeholder = t[key];
+    });
+
+    // Update currencies
+    document.querySelectorAll('.price-currency').forEach(el => {
+      el.textContent = t.currency;
+    });
+    document.querySelectorAll('.pro-price').forEach(el => {
+      el.textContent = t.pro_price;
     });
 
     // Update lang button
